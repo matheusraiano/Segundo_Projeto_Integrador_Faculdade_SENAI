@@ -256,7 +256,7 @@ O CORS está liberado para qualquer origem (`CorsConfig`), o que é adequado par
 
 **Relatórios.** Montados no cliente a partir de `getMonitoramento()` filtrado por período relativo, exportados por `utils/csv.js`: separador `;`, vírgula decimal, aspas quando necessário, BOM UTF-8 — ou seja, CSV que abre correto no Excel em português.
 
-**Cliente HTTP (`services/api.js`).** Wrapper de `fetch` com JSON, tratamento de 204 e erro HTTP; `login` e `trocarSenha` têm parsing defensivo e devolvem `{ success, message }` no 401. BaseURL hardcoded (`http://localhost:8080`), sem variável de ambiente e sem proxy no Vite — em deploy é preciso editar `api.js` e confiar no CORS do backend.
+**Cliente HTTP (`services/api.js`).** Wrapper de `fetch` com JSON, tratamento de 204 e erro HTTP; `login` e `trocarSenha` têm parsing defensivo e devolvem `{ success, message }` no 401. A base URL vem da lista `API_BASES`: produção em `https://pi-usina-nuclenai.duckdns.org` (HTTPS via Caddy na EC2) com fallback para `http://3.219.114.35:8080` em caso de falha de rede — o fallback só funciona em desenvolvimento local, pois navegadores bloqueiam chamadas HTTP a partir de páginas HTTPS (mixed content). Sem variável de ambiente e sem proxy no Vite: mudança de URL exige editar `api.js` e redeploy.
 
 ---
 
@@ -266,14 +266,22 @@ O CORS está liberado para qualquer origem (`CorsConfig`), o que é adequado par
 CSV da usina (5.000 medições)
         │  importação via SQL (arquivo_importacao guarda o original em BLOB)
         ▼
-MySQL pi_usina (RDS/AWS)  ←──  Spring Boot API (JPA/Hibernate, porta 8080)
+MySQL pi_usina (RDS/AWS)  ←──  Spring Boot API (JPA/Hibernate, localhost:8080)
         ▲                              │  REST/JSON
         │                              ▼
-        └──────────── dados ── React SPA (Vite, porta 5173)
+        └──────────── dados ──  Caddy (EC2, portas 80/443, HTTPS + Let's Encrypt)
+        │                              │  reverse_proxy
+        │                              ▼
+        │                  https://pi-usina-nuclenai.duckdns.org
+        │                              │
+        │                              ▼
+        └──────────── dados ── React SPA (Vite, porta 5173 / Amplify em HTTPS)
                                        │
                                        ▼
                             Dashboard, alertas, gráficos, relatórios
 ```
+
+Em produção o SPA é servido pelo **AWS Amplify** (`https://production.d33m7irbc7hz5t.amplifyapp.com`) e consome a API pelo domínio HTTPS acima; a API roda em EC2 com o Spring Boot restrito ao `localhost:8080`, exposto ao mundo apenas através do Caddy.
 
 A aplicação foi projetada como **ferramenta de leitura e análise**: o processamento pesado (classificação de alertas, estatísticas, filtros) acontece no navegador sobre o dataset carregado, e o backend serve os dados CRUD puros. Os requisitos do documento oficial (login/logoff, alertas com reconhecimento, histórico, filtros, dashboard configurável, gráficos, relatórios, sensores, equipamentos e gestão de usuários) estão todos contemplados na interface.
 

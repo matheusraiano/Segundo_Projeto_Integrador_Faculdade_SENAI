@@ -110,3 +110,73 @@ api\_pi/src/main/java/br/com/usina/api\_pi/
 
 A API iniciará por padrão em `http://localhost:8080`.
 
+
+
+## 🌐 Deploy na AWS (EC2) com HTTPS
+
+
+
+A API roda em uma instância **AWS EC2** (IP `3.219.114.35`), com o Spring Boot escutando apenas em `localhost:8080`. O acesso externo é feito por HTTPS, através de um **reverse proxy Caddy** na frente da aplicação.
+
+
+
+### Arquitetura
+
+
+
+```text
+
+Navegador / Front-end (HTTPS)
+
+        │
+
+        ▼
+
+https://pi-usina-nuclenai.duckdns.org  (certificado Let's Encrypt, renovado automaticamente)
+
+        │
+
+        ▼
+
+Caddy (portas 80 e 443, na EC2)
+
+        │  reverse_proxy
+
+        ▼
+
+Spring Boot (localhost:8080, interno)  ──►  MySQL RDS (database-pi.cfmyz9qspdsy.us-east-1.rds.amazonaws.com:3306)
+
+```
+
+
+
+### Como foi configurado
+
+
+
+1\. \*\*Domínio\*\*: subdomínio gratuito em [duckdns.org](https://www.duckdns.org) apontando para o IP público da EC2 (se o IP da instância mudar, atualizar no painel do DuckDNS).
+
+2\. \*\*Caddy\*\* instalado na EC2, com o seguinte `/etc/caddy/Caddyfile`:
+
+   ```text
+
+   pi-usina-nuclenai.duckdns.org {
+
+       reverse_proxy localhost:8080
+
+   }
+
+   ```
+
+   O Caddy obtém e renova o certificado Let's Encrypt automaticamente.
+
+3\. \*\*Security Group da EC2\*\* (inbound): portas `80` e `443` liberadas para `0.0.0.0/0`. A porta `8080` \*\*não\*\* precisa ficar aberta ao público — o Caddy fala com o Spring Boot via `localhost`.
+
+
+
+### Base URL em produção
+
+
+
+`https://pi-usina-nuclenai.duckdns.org` — mesma API do ambiente local, só que com TLS (necessário porque o front-end no AWS Amplify é servido em HTTPS, e navegadores bloqueiam chamadas HTTP a partir de páginas HTTPS — erro de *mixed content*).
+

@@ -96,13 +96,21 @@ front\_pi/src/
 
 2\. \*\*Configure o endereço da API\*\*:
 
-&#x20;  No arquivo `src/services/api.js`, defina a constante `API\_BASE\_URL` apontando para o servidor back-end (local ou nuvem):
+&#x20;  O cliente HTTP está em `src/services/api.js`, na constante `API_BASES`. A primeira entrada é a API em produção (HTTPS, via domínio DuckDNS + Caddy) e a segunda é um fallback para o IP direto da EC2, usado se o domínio estiver fora do ar \(útil apenas em ambiente local, pois o navegador bloqueia chamadas HTTP a partir de páginas HTTPS\):
 
 &#x20;  ```javascript
 
-&#x20;  const API\_BASE\_URL = 'http://localhost:8080';
+&#x20;  const API_BASES = [
+
+&#x20;    'https://pi-usina-nuclenai.duckdns.org',  // produção \(HTTPS\)
+
+&#x20;    'http://3.219.114.35:8080',               // fallback \(apenas desenvolvimento local\)
+
+&#x20;  ];
 
 &#x20;  ```
+
+&#x20;  Para apontar para um back-end local, troque a primeira entrada por `http://localhost:8080`.
 
 3\. \*\*Inicie o servidor de desenvolvimento\*\*:
 
@@ -113,4 +121,15 @@ front\_pi/src/
 &#x20;  ```
 
 &#x20;  Acesse `http://localhost:5173` no navegador.
+
+
+
+## 🚀 Deploy \(AWS Amplify\)
+
+O front-end é publicado no \*\*AWS Amplify\*\*, conectado ao repositório Git — todo `git push` dispara build e deploy automáticos.
+
+&#x20;* \*\*URL de produção\*\*: `https://production.d33m7irbc7hz5t.amplifyapp.com`
+&#x20;* \*\*API consumida\*\*: `https://pi-usina-nuclenai.duckdns.org` \(obrigatoriamente HTTPS: o Amplify serve a página em HTTPS e navegadores bloqueiam chamadas HTTP a partir de páginas HTTPS, o erro de \*mixed content\*\).
+
+Obs.: como o endereço da API está fixo no código \(`api.js`\), qualquer mudança de URL exige commit e redeploy no Amplify.
 

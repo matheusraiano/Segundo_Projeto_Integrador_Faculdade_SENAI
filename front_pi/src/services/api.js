@@ -1,12 +1,20 @@
-const API_BASE_URL = 'http://3.219.114.35:8080';
+const API_BASES = [
+  'https://pi-usina-nuclenai.duckdns.org',
+  'http://3.219.114.35:8080',
+];
+let currentBase = 0;
 
 class ApiService {
+  getUrl() {
+    return API_BASES[currentBase];
+  }
+
+  // Tenta a base atual; se a rede falhar (TypeError), cai para a próxima
   async request(endpoint, options = {}) {
-    const url = `${API_BASE_URL}${endpoint}`;
     const { headers, ...rest } = options;
 
     try {
-      const response = await fetch(url, {
+      const response = await fetch(`${this.getUrl()}${endpoint}`, {
         ...rest,
         headers: {
           'Content-Type': 'application/json',
@@ -25,6 +33,14 @@ class ApiService {
 
       return await response.json();
     } catch (error) {
+      const isNetworkError = error instanceof TypeError;
+
+      // Falha de rede e ainda existe uma base alternativa para tentar
+      if (isNetworkError && currentBase < API_BASES.length - 1) {
+        currentBase += 1;
+        return this.request(endpoint, options);
+      }
+
       console.error('API request error:', error);
       throw error;
     }
@@ -108,7 +124,7 @@ class ApiService {
 
   // Usuários
   async login(email, senha) {
-    const response = await fetch(`${API_BASE_URL}/usuarios/login`, {
+    const response = await fetch(`${this.getUrl()}/usuarios/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, senha }),
@@ -142,7 +158,7 @@ class ApiService {
 
   // Troca a senha de um usuário (usada pelo admin no gerenciamento)
   async trocarSenha(id, senha) {
-    const response = await fetch(`${API_BASE_URL}/usuarios/${id}/senha`, {
+    const response = await fetch(`${this.getUrl()}/usuarios/${id}/senha`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ senha }),
