@@ -1,0 +1,11 @@
+# IDE
+.idea/
+.vscode/
+
+# Dependências e builds
+node_modules/
+dist/
+
+# Sistema
+.DS_Store
+Thumbs.db

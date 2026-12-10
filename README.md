@@ -39,9 +39,11 @@ O Factory Insight resolve isso reunindo **todos os dados operacionais em um úni
 PI/
 ├── api_pi/                  # Backend — API REST em Java (Spring Boot)
 ├── front_pi/                # Frontend — SPA em React (Vite)
-├── Banco-de-Dados-main/     # Modelagem, scripts SQL e documentação do banco
-├── Nuclenai (1).pptx        # Apresentação do projeto
+├── banco_pi/                # Modelagem, scripts SQL e documentação do banco
+├── dataset_pi/              # Dataset bruto/tratado e notebooks de tratamento e carga
+├── Nuclenai_atualizado.pptx # Apresentação do projeto
 ├── Requisitos Funcionais.docx
+├── Template_Entrega_Projeto_Factory_Insight.docx
 └── README.md                # Este arquivo
 ```
 
@@ -104,7 +106,7 @@ SOURCE insert_pi_usina_completo.sql; -- usuários, domínios e 5.000 medições
 SOURCE 99_depois_insert.sql;        -- religa tudo, commit e valida contagens
 ```
 
-Os arquivos estão em `Banco-de-Dados-main/`. O script `99_depois_insert.sql` mostra a contagem final de cada tabela ao terminar.
+Os arquivos estão em `banco_pi/`. O script `99_depois_insert.sql` mostra a contagem final de cada tabela ao terminar.
 
 ### 4.2. Backend (API)
 
@@ -152,7 +154,7 @@ As senhas entram no banco em texto plano via SQL e a API **migra para hash BCryp
 
 ## 5. O banco de dados (`pi_usina`)
 
-Seis tabelas MySQL, modelagem relacional clássica com uma tabela fato e dimensões de domínio. Documentação completa campo a campo está em [`Banco-de-Dados-main/DicionarioDeDados.md`](Banco-de-Dados-main/DicionarioDeDados.md); o DER está em `DIAGRAMA1.jpeg`.
+Seis tabelas MySQL, modelagem relacional clássica com uma tabela fato e dimensões de domínio. Documentação completa campo a campo está em [`banco_pi/DicionarioDeDados.md`](banco_pi/DicionarioDeDados.md); o DER está em [`banco_pi/DIAGRAMA1.jpeg`](banco_pi/DIAGRAMA1.jpeg).
 
 | Tabela | Papel | Conteúdo típico |
 | :--- | :--- | :--- |
@@ -311,11 +313,14 @@ Esses pontos são compatíveis com o escopo acadêmico e as premissas do projeto
 
 ## 10. Referências rápidas
 
-- Dicionário de dados completo: `Banco-de-Dados-main/DicionarioDeDados.md`
-- DER: `Banco-de-Dados-main/DIAGRAMA1.jpeg`
+- Dicionário de dados completo: [`banco_pi/DicionarioDeDados.md`](banco_pi/DicionarioDeDados.md)
+- DER: [`banco_pi/DIAGRAMA1.jpeg`](banco_pi/DIAGRAMA1.jpeg)
+- Dataset e notebooks de tratamento/carga: [`dataset_pi/README.md`](dataset_pi/README.md)
 - Requisitos funcionais oficiais: `Requisitos Funcionais.docx`
-- Apresentação do projeto: `Nuclenai (1).pptx`
-- README do frontend: `front_pi/README.md`
+- Apresentação do projeto: `Nuclenai_atualizado.pptx`
+- README do frontend: [`front_pi/README.md`](front_pi/README.md)
+- README do backend: [`api_pi/README.md`](api_pi/README.md)
+- README do banco: [`banco_pi/README.md`](banco_pi/README.md)
 
 ---
 
